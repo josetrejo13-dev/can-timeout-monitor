@@ -1,0 +1,47 @@
+name: CAN Monitor CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t can-timeout-monitor:ci .
+
+      - name: Execute CI pipeline
+        run: |
+          mkdir -p build/docker
+
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -v "$PWD/build/docker:/app/build" \
+            can-timeout-monitor:ci
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-report
+          path: build/docker/ci/results.xml
+          if-no-files-found: warn
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: can-monitor-binaries
+          path: |
+            build/docker/ci/can-monitor
+            build/docker/ci/monitor-tests
+            build/docker/ci/libmonitor.a
+          if-no-files-found: error
