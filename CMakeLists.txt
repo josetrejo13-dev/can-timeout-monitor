@@ -60,3 +60,11 @@ add_test(
     NAME MonitorUnitTests
     COMMAND monitor-tests
 )
+
+# Integration testing
+add_test(
+    NAME MonitorReplayTest
+    COMMAND bash
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/replay.sh"
+        "$<TARGET_FILE:can-monitor>"
+)
