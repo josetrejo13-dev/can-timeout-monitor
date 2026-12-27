@@ -21,4 +21,10 @@ ctest --test-dir "$BUILD_DIR" \
     --output-on-failure \
     --output-junit "$BUILD_DIR/results.xml"
 
+echo "=== Running smoke test ==="
+
+bash "$ROOT_DIR/smoke.sh" "$BUILD_DIR/can-monitor"
+
 echo "=== CI pipeline passed ==="
+
+
